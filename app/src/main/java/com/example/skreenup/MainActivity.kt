@@ -49,7 +49,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -803,12 +802,7 @@ fun EditorScreen(
                                 tabBackStackList.add(TextTab)
                             }
                         },
-                        icon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_sticker_add),
-                                contentDescription = "Overlays"
-                            )
-                        },
+                        icon = { Icon(Icons.Rounded.StickerAdd, contentDescription = "Overlays") },
                         label = { Text("Overlays") }
                     )
             }

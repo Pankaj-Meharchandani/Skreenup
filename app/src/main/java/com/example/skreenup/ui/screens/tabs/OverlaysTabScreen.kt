@@ -1,12 +1,12 @@
 package com.example.skreenup.ui.screens.tabs
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
@@ -70,9 +70,17 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
     val backgroundCornerRadius by viewModel.textBackgroundCornerRadius.collectAsState()
 
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
     val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri -> uri?.let(viewModel::addImageOverlay) }
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri?.let {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            viewModel.addImageOverlay(it)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -173,7 +181,7 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
 fun ImagesTabContent(
     viewModel: EditorViewModel,
     overlays: List<OverlayLayer>,
-    imagePickerLauncher: androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest>
+    imagePickerLauncher: androidx.activity.result.ActivityResultLauncher<Array<String>>
 ) {
     val selectedId by viewModel.selectedOverlayId.collectAsState()
     val selectedOverlay = overlays.find { it.id == selectedId }
@@ -182,9 +190,7 @@ fun ImagesTabContent(
         SectionHeader(label = "Images & Logos", icon = Icons.Rounded.Image)
         Button(
             onClick = {
-                imagePickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
+                imagePickerLauncher.launch(arrayOf("image/*", "image/svg+xml"))
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -193,7 +199,7 @@ fun ImagesTabContent(
             Text("Upload Image or Logo")
         }
         Text(
-            "Upload a logo, product image, or any graphic. You can drag it on the canvas and adjust its opacity, scale, and rotation.",
+            "Upload a PNG, JPG, SVG, logo, product image, or any graphic. You can drag it on the canvas and adjust its opacity, scale, and rotation.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

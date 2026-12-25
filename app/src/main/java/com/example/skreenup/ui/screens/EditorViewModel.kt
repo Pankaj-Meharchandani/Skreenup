@@ -15,8 +15,10 @@ import com.example.skreenup.ui.models.CompositionAspectRatio
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import coil.ImageLoader
+import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import androidx.core.graphics.drawable.toBitmap
 import com.example.skreenup.ui.models.DeviceModel
 import com.example.skreenup.ui.models.DeviceModels
 import com.example.skreenup.ui.models.DeviceLayer
@@ -1648,6 +1650,7 @@ object ImageLoaderHelper {
             singletonLoader ?: ImageLoader.Builder(context.applicationContext)
                 .crossfade(true)
                 .allowHardware(false)
+                .components { add(SvgDecoder.Factory()) }
                 .build().also { singletonLoader = it }
         }
     }
@@ -1661,7 +1664,7 @@ object ImageLoaderHelper {
 
             val result = loader.execute(request)
             if (result is SuccessResult) {
-                (result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+                runCatching { result.drawable.toBitmap() }.getOrNull()
             } else {
                 null
             }
@@ -1678,7 +1681,7 @@ object ImageLoaderHelper {
 
             val result = loader.execute(request)
             if (result is SuccessResult) {
-                (result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+                runCatching { result.drawable.toBitmap() }.getOrNull()
             } else {
                 null
             }

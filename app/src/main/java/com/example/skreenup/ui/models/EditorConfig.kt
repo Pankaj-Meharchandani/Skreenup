@@ -54,6 +54,6 @@ data class EditorConfig(
     val shadowIntensity: Float = 0.3f,
     val shadowSoftness: Float = 1.0f,
     val deviceFramePosition: Int = -1, // -1 means at the bottom (behind all)
-    val showWatermark: Boolean = true,
+    val showWatermark: Boolean = false,
     val watermarkText: String = "Made with Skreenup"
 )

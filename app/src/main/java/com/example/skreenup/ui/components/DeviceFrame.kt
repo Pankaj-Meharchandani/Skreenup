@@ -100,7 +100,7 @@ fun DeviceFrame(
     showReflection: Boolean = true,
     shadowIntensity: Float = 0.3f,
     shadowSoftness: Float = 1.0f,
-    showWatermark: Boolean = true,
+    showWatermark: Boolean = false,
     watermarkText: String = "Made with Skreenup",
     onScaleChange: (Float) -> Unit = {},
     onRotationChange: (Float) -> Unit = {},

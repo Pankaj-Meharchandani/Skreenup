@@ -114,7 +114,7 @@ class SettingsManager private constructor(context: Context) {
     }
 
     private fun loadShowWatermark(): Boolean {
-        return prefs.getBoolean("show_watermark", true)
+        return prefs.getBoolean("show_watermark", false)
     }
 
     fun setCustomWatermark(text: String) {

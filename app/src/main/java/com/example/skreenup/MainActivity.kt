@@ -1366,7 +1366,7 @@ suspend fun captureToBitmap(
     showReflection: Boolean = true,
     shadowIntensity: Float = 0.3f,
     shadowSoftness: Float = 1.0f,
-    showWatermark: Boolean = true,
+    showWatermark: Boolean = false,
     watermarkText: String = "Made with Skreenup",
     ignoreScreenshot: Boolean = false,
     deviceLayers: List<com.example.skreenup.ui.models.DeviceLayer> = emptyList(),

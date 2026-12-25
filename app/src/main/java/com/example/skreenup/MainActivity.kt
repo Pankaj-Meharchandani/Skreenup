@@ -246,6 +246,7 @@ fun SkreenupApp() {
         latestRelease?.let { release ->
             val currentVersion = context.packageManager
                 .getPackageInfo(context.packageName, 0).versionName
+                ?: return@let
             
             if (isNewerVersion(release.tag_name, currentVersion)) {
                 showUpdateDialog = release

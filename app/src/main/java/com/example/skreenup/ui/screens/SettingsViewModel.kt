@@ -73,7 +73,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     val currentVersion = getApplication<Application>().packageManager
                         .getPackageInfo(getApplication<Application>().packageName, 0).versionName
 
-                    if (isNewerVersion(release.tag_name, currentVersion)) {
+                    if (currentVersion == null) {
+                        _updateState.value = UpdateState.Error
+                    } else if (isNewerVersion(release.tag_name, currentVersion)) {
                         _updateState.value = UpdateState.UpdateAvailable(release)
                     } else {
                         _updateState.value = UpdateState.UpToDate

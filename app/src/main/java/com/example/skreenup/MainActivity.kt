@@ -80,6 +80,7 @@ import com.example.skreenup.ui.screens.tabs.OverlaysTabScreen
 import com.example.skreenup.ui.theme.SkreenupTheme
 import com.example.skreenup.update.GitHubRelease
 import com.example.skreenup.update.UpdateChecker
+import com.example.skreenup.update.isNewerVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -246,8 +247,7 @@ fun SkreenupApp() {
             val currentVersion = context.packageManager
                 .getPackageInfo(context.packageName, 0).versionName
             
-            // Basic version comparison (tag_name vs versionName)
-            if (release.tag_name != currentVersion) {
+            if (isNewerVersion(release.tag_name, currentVersion)) {
                 showUpdateDialog = release
             }
         }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import com.example.skreenup.update.GitHubRelease
 import com.example.skreenup.update.UpdateChecker
+import com.example.skreenup.update.isNewerVersion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -72,7 +73,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     val currentVersion = getApplication<Application>().packageManager
                         .getPackageInfo(getApplication<Application>().packageName, 0).versionName
 
-                    if (release.tag_name != currentVersion) {
+                    if (isNewerVersion(release.tag_name, currentVersion)) {
                         _updateState.value = UpdateState.UpdateAvailable(release)
                     } else {
                         _updateState.value = UpdateState.UpToDate

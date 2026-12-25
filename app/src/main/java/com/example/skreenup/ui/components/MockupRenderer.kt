@@ -105,6 +105,7 @@ object MockupRenderer {
         watermarkText: String = "",
         deviceLayers: List<com.example.skreenup.ui.models.DeviceLayer> = emptyList(),
         deviceBitmaps: Map<String, ImageBitmap> = emptyMap(),
+        overlayImageBitmaps: Map<String, ImageBitmap> = emptyMap(),
         context: Context? = null
     ) {
         val effectiveRatio = if (aspectRatio == CompositionAspectRatio.CUSTOM) {
@@ -355,7 +356,7 @@ object MockupRenderer {
                         if (layer.type == OverlayType.TEXT) {
                             drawTextOverlay(this, layer, compLeft, compTop, compWidth, compHeight, resolutionScale)
                         } else {
-                            drawDecorationOverlay(this, layer, compLeft, compTop, compWidth, compHeight, resolutionScale, context)
+                            drawDecorationOverlay(this, layer, compLeft, compTop, compWidth, compHeight, resolutionScale, overlayImageBitmaps, context)
                         }
                     }
                 }
@@ -1508,6 +1509,7 @@ object MockupRenderer {
         compWidth: Float,
         compHeight: Float,
         resolutionScale: Float,
+        overlayImageBitmaps: Map<String, ImageBitmap>,
         context: Context? = null
     ) {
         with(drawScope) {
@@ -1519,6 +1521,7 @@ object MockupRenderer {
                 rotate(degrees = layer.rotation, pivot = Offset(centerX, centerY))
             }) {
                 when (layer.type) {
+                    OverlayType.IMAGE -> drawImageOverlay(this, layer, centerX, centerY, size, overlayImageBitmaps)
                     OverlayType.SHAPE -> drawShape(this, layer, centerX, centerY, size, resolutionScale)
                     OverlayType.ARROW -> drawArrow(this, layer, centerX, centerY, size, resolutionScale)
                     OverlayType.BUBBLE -> drawBubble(this, layer, centerX, centerY, size, resolutionScale)
@@ -1526,6 +1529,36 @@ object MockupRenderer {
                     else -> {}
                 }
             }
+        }
+    }
+
+    private fun drawImageOverlay(
+        drawScope: DrawScope,
+        layer: OverlayLayer,
+        centerX: Float,
+        centerY: Float,
+        size: Float,
+        overlayImageBitmaps: Map<String, ImageBitmap>
+    ) {
+        val bitmap = layer.imageUri?.let(overlayImageBitmaps::get) ?: return
+        val ratio = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1)
+        val drawWidth: Float
+        val drawHeight: Float
+        if (ratio >= 1f) {
+            drawWidth = size
+            drawHeight = size / ratio
+        } else {
+            drawWidth = size * ratio
+            drawHeight = size
+        }
+        with(drawScope) {
+            drawImage(
+                image = bitmap,
+                dstOffset = IntOffset((centerX - drawWidth / 2).toInt(), (centerY - drawHeight / 2).toInt()),
+                dstSize = IntSize(drawWidth.toInt(), drawHeight.toInt()),
+                alpha = layer.alpha,
+                blendMode = BlendMode.SrcOver
+            )
         }
     }
 

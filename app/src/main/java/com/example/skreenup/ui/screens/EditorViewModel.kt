@@ -138,10 +138,13 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     private val _overlayLayers = MutableStateFlow<List<OverlayLayer>>(emptyList())
     val overlayLayers: StateFlow<List<OverlayLayer>> = _overlayLayers.asStateFlow()
 
+    private val _overlayImageBitmaps = MutableStateFlow<Map<String, ImageBitmap>>(emptyMap())
+    val overlayImageBitmaps: StateFlow<Map<String, ImageBitmap>> = _overlayImageBitmaps.asStateFlow()
+
     private val _selectedOverlayId = MutableStateFlow<String?>(null)
     val selectedOverlayId: StateFlow<String?> = _selectedOverlayId.asStateFlow()
 
-    enum class OverlayTab { TEXT, DECORATIONS }
+    enum class OverlayTab { TEXT, IMAGES, DECORATIONS }
     private val _activeOverlayTab = MutableStateFlow(OverlayTab.TEXT)
     val activeOverlayTab: StateFlow<OverlayTab> = _activeOverlayTab.asStateFlow()
 
@@ -791,6 +794,16 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _isSaved.value = false
     }
 
+    fun addImageOverlay(uri: Uri) {
+        val uriString = uri.toString()
+        addOverlay(OverlayLayer(type = OverlayType.IMAGE, imageUri = uriString))
+        viewModelScope.launch {
+            ImageLoaderHelper.loadBitmapFromUri(getApplication(), uri)?.asImageBitmap()?.let { bitmap ->
+                _overlayImageBitmaps.value = _overlayImageBitmaps.value + (uriString to bitmap)
+            }
+        }
+    }
+
     fun removeOverlay(id: String) {
         _overlayLayers.value = _overlayLayers.value.filter { it.id != id }
         if (_selectedOverlayId.value == id) {
@@ -834,7 +847,11 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                 _cornerRadius.value = layer.cornerRadius
                 _arrowHeadSize.value = layer.arrowHeadSize
                 _curvature.value = layer.curvature
-                _activeOverlayTab.value = OverlayTab.DECORATIONS
+                _activeOverlayTab.value = if (layer.type == OverlayType.IMAGE) {
+                    OverlayTab.IMAGES
+                } else {
+                    OverlayTab.DECORATIONS
+                }
             }
             
             _textOffsetX.value = layer.offsetX
@@ -1517,6 +1534,7 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
                     layer.copy(textAlignment = layer.textAlign)
                 } else layer
             }
+            loadOverlayImages(_overlayLayers.value)
             config.textLayers.firstOrNull()?.let { selectOverlay(it.id) }
         } else {
             // Migration from legacy
@@ -1559,6 +1577,18 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
         _textZIndex.value = config.textZIndex
         _showWatermark.value = if (config.watermarkText == "Made with Skreenup") settingsManager.showWatermark.value else config.showWatermark
         _watermarkText.value = if (config.watermarkText == "Made with Skreenup") settingsManager.customWatermark.value else config.watermarkText
+    }
+
+    private fun loadOverlayImages(layers: List<OverlayLayer>) {
+        _overlayImageBitmaps.value = emptyMap()
+        val imageUris = layers.filter { it.type == OverlayType.IMAGE }.mapNotNull { it.imageUri }.distinct()
+        imageUris.forEach { uriString ->
+            viewModelScope.launch {
+                ImageLoaderHelper.loadBitmapFromUri(getApplication(), Uri.parse(uriString))?.asImageBitmap()?.let { bitmap ->
+                    _overlayImageBitmaps.value = _overlayImageBitmaps.value + (uriString to bitmap)
+                }
+            }
+        }
     }
 
     fun saveTemplate(name: String = "My Template", previewUri: String? = null) {

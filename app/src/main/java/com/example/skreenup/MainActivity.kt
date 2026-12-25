@@ -475,6 +475,7 @@ fun EditorScreen(
     val rotation by editorViewModel.rotation.collectAsState()
 
     val overlayLayers by editorViewModel.overlayLayers.collectAsState()
+    val overlayImageBitmaps by editorViewModel.overlayImageBitmaps.collectAsState()
     val selectedOverlayId by editorViewModel.selectedOverlayId.collectAsState()
     
     val showReflection by editorViewModel.showReflection.collectAsState()
@@ -490,7 +491,7 @@ fun EditorScreen(
         backgroundPattern, patternColor, patternAlpha, patternScale,
         screenBackgroundColor, scale, imageScale, aspectRatio, frameOffsetX, frameOffsetY,
         screenshotOffsetX, screenshotOffsetY, screenshotRotation, rotation,
-        overlayLayers, showReflection, showWatermark, watermarkText,
+        overlayLayers, overlayImageBitmaps, showReflection, showWatermark, watermarkText,
         customWidth, customHeight
     ) {
         editorViewModel.saveStateToPrefs()
@@ -537,7 +538,8 @@ fun EditorScreen(
                     watermarkText = watermarkText,
                     ignoreScreenshot = ignoreScreenshot,
                     deviceLayers = deviceLayers,
-                    deviceBitmaps = deviceBitmaps
+                    deviceBitmaps = deviceBitmaps,
+                    overlayImageBitmaps = overlayImageBitmaps
                 )
             )
         } else {
@@ -581,7 +583,8 @@ fun EditorScreen(
                         watermarkText = watermarkText,
                         ignoreScreenshot = ignoreScreenshot,
                         deviceLayers = deviceLayers,
-                        deviceBitmaps = deviceBitmaps
+                        deviceBitmaps = deviceBitmaps,
+                        overlayImageBitmaps = overlayImageBitmaps
                     )
                 )
             } else {
@@ -623,7 +626,8 @@ fun EditorScreen(
                         watermarkText = watermarkText,
                         ignoreScreenshot = false,
                         deviceLayers = deviceLayers,
-                        deviceBitmaps = deviceBitmaps
+                        deviceBitmaps = deviceBitmaps,
+                        overlayImageBitmaps = overlayImageBitmaps
                     )
                 }
             }
@@ -798,7 +802,7 @@ fun EditorScreen(
                                 tabBackStackList.add(TextTab)
                             }
                         },
-                        icon = { Icon(Icons.Rounded.TextFields, contentDescription = "Overlays") },
+                        icon = { Icon(Icons.Rounded.StickyNote2, contentDescription = "Overlays") },
                         label = { Text("Overlays") }
                     )
             }
@@ -822,6 +826,7 @@ fun EditorScreen(
                     deviceModel = selectedDevice,
                     deviceLayers = deviceLayers,
                     deviceBitmaps = deviceBitmaps,
+                    overlayImageBitmaps = overlayImageBitmaps,
                     selectedDeviceId = selectedDeviceId,
                     onSelectDeviceLayer = { editorViewModel.selectDeviceLayer(it) },
                     onAddScreenshotForDevice = { devId ->
@@ -1220,6 +1225,7 @@ fun EditorScreen(
                                 if (item is OverlayLayer) {
                                     val layerName = when (item.type) {
                                         OverlayType.TEXT -> item.heading.ifBlank { "Text Layer" }
+                                        OverlayType.IMAGE -> "Image / Logo"
                                         OverlayType.STICKER -> {
                                             val nameParts = item.stickerResName?.split("-") ?: emptyList()
                                             val logoIndex = nameParts.indexOfFirst { it == "logo" || it == "icon" }
@@ -1358,7 +1364,8 @@ suspend fun captureToBitmap(
     watermarkText: String = "Made with Skreenup",
     ignoreScreenshot: Boolean = false,
     deviceLayers: List<com.example.skreenup.ui.models.DeviceLayer> = emptyList(),
-    deviceBitmaps: Map<String, ImageBitmap> = emptyMap()
+    deviceBitmaps: Map<String, ImageBitmap> = emptyMap(),
+    overlayImageBitmaps: Map<String, ImageBitmap> = emptyMap()
 ): Bitmap {
     return withContext(Dispatchers.Default) {
         // Pre-load stickers if any are present
@@ -1418,6 +1425,7 @@ suspend fun captureToBitmap(
                 watermarkText = watermarkText,
                 deviceLayers = deviceLayers,
                 deviceBitmaps = deviceBitmaps,
+                overlayImageBitmaps = overlayImageBitmaps,
                 context = context
             )
         }

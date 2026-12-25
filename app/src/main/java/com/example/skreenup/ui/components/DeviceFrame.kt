@@ -66,6 +66,7 @@ fun DeviceFrame(
     modifier: Modifier = Modifier,
     deviceLayers: List<com.example.skreenup.ui.models.DeviceLayer> = emptyList(),
     deviceBitmaps: Map<String, ImageBitmap> = emptyMap(),
+    overlayImageBitmaps: Map<String, ImageBitmap> = emptyMap(),
     selectedDeviceId: String? = null,
     onSelectDeviceLayer: (String?) -> Unit = {},
     onAddScreenshotForDevice: (String) -> Unit = {},
@@ -546,6 +547,7 @@ fun DeviceFrame(
                 watermarkText = watermarkText,
                 deviceLayers = deviceLayers,
                 deviceBitmaps = deviceBitmaps,
+                overlayImageBitmaps = overlayImageBitmaps,
                 context = context
             )
         }

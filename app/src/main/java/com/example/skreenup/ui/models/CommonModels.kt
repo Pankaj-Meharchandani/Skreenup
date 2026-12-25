@@ -78,6 +78,7 @@ enum class TextBackgroundStyle {
 @Immutable
 enum class OverlayType {
     TEXT,
+    IMAGE,
     SHAPE,
     ARROW,
     BUBBLE,
@@ -144,6 +145,9 @@ data class OverlayLayer(
 
     // Sticker specific
     val stickerResName: String? = null,
+
+    // Image / logo specific
+    val imageUri: String? = null,
 
     // Shared properties
     val offsetX: Float = 0f,

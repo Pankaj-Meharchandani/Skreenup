@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
@@ -67,6 +70,9 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
     val backgroundCornerRadius by viewModel.textBackgroundCornerRadius.collectAsState()
 
     val scrollState = rememberScrollState()
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri -> uri?.let(viewModel::addImageOverlay) }
 
     Column(
         modifier = Modifier
@@ -86,24 +92,31 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
             SegmentedButton(
                 selected = activeTab == EditorViewModel.OverlayTab.TEXT,
                 onClick = { viewModel.setOverlayTab(EditorViewModel.OverlayTab.TEXT) },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
                 icon = { Icon(Icons.Rounded.TextFields, null) },
                 label = { Text("Text") }
             )
             SegmentedButton(
+                selected = activeTab == EditorViewModel.OverlayTab.IMAGES,
+                onClick = { viewModel.setOverlayTab(EditorViewModel.OverlayTab.IMAGES) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
+                icon = { Icon(Icons.Rounded.Image, null) },
+                label = { Text("Images") }
+            )
+            SegmentedButton(
                 selected = activeTab == EditorViewModel.OverlayTab.DECORATIONS,
                 onClick = { viewModel.setOverlayTab(EditorViewModel.OverlayTab.DECORATIONS) },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
                 icon = { Icon(Icons.Rounded.AutoAwesome, null) },
                 label = { Text("Decorations") }
             )
         }
 
         // 2. Tab Content
-        if (activeTab == EditorViewModel.OverlayTab.TEXT) {
-            TextTabContent(viewModel)
-        } else {
-            DecorationsTabContent(viewModel, overlays)
+        when (activeTab) {
+            EditorViewModel.OverlayTab.TEXT -> TextTabContent(viewModel)
+            EditorViewModel.OverlayTab.IMAGES -> ImagesTabContent(viewModel, overlays, imagePickerLauncher)
+            EditorViewModel.OverlayTab.DECORATIONS -> DecorationsTabContent(viewModel, overlays)
         }
 
         // 3. Layer Selector
@@ -119,6 +132,7 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
                             label = { 
                                 val chipText = when (layer.type) {
                                     OverlayType.TEXT -> layer.heading.ifEmpty { "Text Layer" }
+                                    OverlayType.IMAGE -> "Image / Logo"
                                     OverlayType.STICKER -> {
                                         val nameParts = layer.stickerResName?.split("-") ?: emptyList()
                                         val logoIndex = nameParts.indexOfFirst { it == "logo" || it == "icon" }
@@ -152,6 +166,43 @@ fun OverlaysTabScreen(viewModel: EditorViewModel) {
         }
         
         Spacer(Modifier.height(40.dp))
+    }
+}
+
+@Composable
+fun ImagesTabContent(
+    viewModel: EditorViewModel,
+    overlays: List<OverlayLayer>,
+    imagePickerLauncher: androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest>
+) {
+    val selectedId by viewModel.selectedOverlayId.collectAsState()
+    val selectedOverlay = overlays.find { it.id == selectedId }
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SectionHeader(label = "Images & Logos", icon = Icons.Rounded.Image)
+        Button(
+            onClick = {
+                imagePickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.AddPhotoAlternate, null)
+            Spacer(Modifier.width(8.dp))
+            Text("Upload Image or Logo")
+        }
+        Text(
+            "Upload a logo, product image, or any graphic. You can drag it on the canvas and adjust its opacity, scale, and rotation.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        if (selectedOverlay?.type == OverlayType.IMAGE) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            SectionHeader(label = "Edit Image", icon = Icons.Rounded.Tune)
+            CommonOverlayControls(viewModel, showColorPicker = false)
+        }
     }
 }
 
